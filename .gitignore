@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+data/uploads/*
+!data/uploads/.gitkeep
+
+artifacts/*.json
+artifacts/*.log
+artifacts/*.ps1
+artifacts/models/*
+!artifacts/models/.gitkeep
+
+static/generated/*
+!static/generated/.gitkeep

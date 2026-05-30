@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Predict | Cardiovascular Disease Prediction{% endblock %}
+
+{% block content %}
+<section class="workspace-heading">
+  <div>
+    <p class="eyebrow">{{ schema.best_model }}</p>
+    <h1>Heart Disease Prediction</h1>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</section>
+
+{% if result %}
+<section class="panel result-panel">
+  <div>
+    <p class="eyebrow">Predicted {{ schema.target_column }}</p>
+    <h2>{{ result.prediction }}</h2>
+  </div>
+  {% if result.confidence is not none %}
+    <div class="score-pill">Confidence {{ "%.2f"|format(result.confidence * 100) }}%</div>
+  {% endif %}
+</section>
+
+{% if result.probabilities %}
+<section class="panel">
+  <h2>Class Probabilities</h2>
+  <div class="probability-list">
+    {% for label, probability in result.probabilities.items() %}
+      <div class="probability-row">
+        <span>{{ label }}</span>
+        <meter min="0" max="1" value="{{ probability }}"></meter>
+        <strong>{{ "%.2f"|format(probability * 100) }}%</strong>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="panel">
+  <h2>Patient Features</h2>
+  <form class="prediction-form" action="{{ url_for('predict') }}" method="post">
+    {% for feature in schema.features %}
+      <div class="field">
+        <label for="{{ feature.name }}">{{ feature.name }}</label>
+        {% if feature.kind == "numeric" %}
+          <input
+            id="{{ feature.name }}"
+            name="{{ feature.name }}"
+            type="number"
+            step="any"
+            value="{{ submitted_values.get(feature.name, feature.default if feature.default is not none else '') }}"
+          >
+        {% else %}
+          <select id="{{ feature.name }}" name="{{ feature.name }}">
+            <option value="">Missing</option>
+            {% for option in feature.options %}
+              <option value="{{ option }}" {% if submitted_values.get(feature.name, feature.default) == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button class="button" type="submit">Predict</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

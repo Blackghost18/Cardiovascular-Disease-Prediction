@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Cardiovascular Disease Prediction{% endblock %}
+
+{% block content %}
+<section class="workspace-heading">
+  <div>
+    <p class="eyebrow">{{ metrics.dataset.file_name }}</p>
+    <h1>Training Dashboard</h1>
+  </div>
+  <a class="button" href="{{ url_for('predict') }}">Open Prediction Form</a>
+</section>
+
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Best Model</p>
+      <h2>{{ metrics.best_model.name }}</h2>
+    </div>
+    <div class="score-pill">F1 {{ "%.2f"|format(metrics.best_model.f1_score * 100) }}%</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <span>Accuracy</span>
+      <strong>{{ "%.2f"|format(metrics.best_model.accuracy * 100) }}%</strong>
+    </div>
+    <div class="stat">
+      <span>Precision</span>
+      <strong>{{ "%.2f"|format(metrics.best_model.precision * 100) }}%</strong>
+    </div>
+    <div class="stat">
+      <span>Recall</span>
+      <strong>{{ "%.2f"|format(metrics.best_model.recall * 100) }}%</strong>
+    </div>
+    <div class="stat">
+      <span>Test Rows</span>
+      <strong>{{ metrics.dataset.test_rows }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Model Metrics</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1 Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for model in metrics.models %}
+          <tr class="{% if model.name == metrics.best_model.name %}is-best{% endif %}">
+            <td>{{ model.name }}</td>
+            <td>{{ "%.4f"|format(model.accuracy) }}</td>
+            <td>{{ "%.4f"|format(model.precision) }}</td>
+            <td>{{ "%.4f"|format(model.recall) }}</td>
+            <td>{{ "%.4f"|format(model.f1_score) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Dataset Details</h2>
+  <div class="definition-grid">
+    <div>
+      <span>Target</span>
+      <strong>{{ metrics.dataset.target_column }}</strong>
+    </div>
+    <div>
+      <span>Classes</span>
+      <strong>{{ metrics.dataset.target_classes|join(", ") }}</strong>
+    </div>
+    <div>
+      <span>Features</span>
+      <strong>{{ metrics.dataset.feature_count }}</strong>
+    </div>
+    <div>
+      <span>Train Rows</span>
+      <strong>{{ metrics.dataset.train_rows }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="plot-grid">
+  {% for label, path in metrics.plots.items() %}
+    <figure class="plot-panel">
+      <img src="{{ url_for('static', filename=path) }}?v={{ cache_buster }}" alt="{{ label|replace('_', ' ') }}">
+      <figcaption>{{ label|replace('_', ' ')|title }}</figcaption>
+    </figure>
+  {% endfor %}
+</section>
+{% endblock %}

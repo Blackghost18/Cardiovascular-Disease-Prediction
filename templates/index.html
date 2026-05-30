@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset | Cardiovascular Disease Prediction{% endblock %}
+
+{% block content %}
+<section class="workspace-heading">
+  <div>
+    <p class="eyebrow">Machine Learning Project</p>
+    <h1>Cardiovascular Disease Prediction</h1>
+  </div>
+  {% if dataset %}
+    <form action="{{ url_for('reset') }}" method="post">
+      <button class="button button-secondary" type="submit">Clear Dataset</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Dataset Upload</h2>
+  <form class="upload-form" action="{{ url_for('upload_dataset') }}" method="post" enctype="multipart/form-data">
+    <div class="file-control">
+      <label for="dataset">CSV file</label>
+      <input id="dataset" name="dataset" type="file" accept=".csv" required>
+      <span id="file-name" class="file-name">No file selected</span>
+    </div>
+    <button class="button" type="submit">Upload Dataset</button>
+  </form>
+</section>
+
+{% if dataset %}
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ dataset.filename }}</p>
+      <h2>Dataset Summary</h2>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <span>Rows</span>
+      <strong>{{ dataset.rows }}</strong>
+    </div>
+    <div class="stat">
+      <span>Columns</span>
+      <strong>{{ dataset.columns }}</strong>
+    </div>
+    <div class="stat">
+      <span>Numeric</span>
+      <strong>{{ dataset.numeric_columns|length }}</strong>
+    </div>
+    <div class="stat">
+      <span>Categorical</span>
+      <strong>{{ dataset.categorical_columns|length }}</strong>
+    </div>
+  </div>
+
+  <form class="train-form" action="{{ url_for('train') }}" method="post">
+    <div class="field">
+      <label for="target_column">Target column</label>
+      <select id="target_column" name="target_column" required>
+        <option value="">Select target</option>
+        {% for column in dataset.column_names %}
+          <option value="{{ column }}" {% if column == dataset.selected_target %}selected{% endif %}>{{ column }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit" data-loading-text="Training models...">Train Models</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Missing Values</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Missing</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in dataset.missing_counts %}
+          <tr>
+            <td>{{ item.column }}</td>
+            <td>{{ item.missing }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Data Preview</h2>
+  <div class="table-wrap">
+    {{ dataset.preview_html|safe }}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
